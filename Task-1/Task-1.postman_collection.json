@@ -1,0 +1,272 @@
+{
+  "info": {
+    "_postman_id": "7fc73900-5d87-4ce9-8af7-e45b4ceb2372",
+    "name": "Task-1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56438498",
+    "_collection_link": "https://go.postman.co/collection/56438498-7fc73900-5d87-4ce9-8af7-e45b4ceb2372?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get all users from page2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const jsonData = pm.response.json();\r",
+              "const userId = jsonData.data[0].id;\r",
+              " \r",
+              "pm.environment.set(\"userId\", String(userId));\r",
+              " \r",
+              "pm.test(\"User ID stored in environment variable\", function () {\r",
+              "  pm.expect(pm.environment.get(\"userId\")).to.eql(String(userId));\r",
+              "});\r",
+              "pm.test(\"Status code is 200\", function () {\r",
+              "  pm.response.to.have.status(200);\r",
+              "});\r",
+              " \r",
+              "pm.test(\"Page value equals 2\", function () {\r",
+              "  const jsonData = pm.response.json();\r",
+              "  pm.expect(jsonData.page).to.eql(2);\r",
+              "});\r",
+              " \r",
+              "pm.test(\"Data array length is greater than 0\", function () {\r",
+              "  const jsonData = pm.response.json();\r",
+              "  pm.expect(jsonData.data).to.be.an(\"array\");\r",
+              "  pm.expect(jsonData.data.length).to.be.above(0);\r",
+              "});\r",
+              " \r",
+              "pm.test(\"Each user contains required fields\", function () {\r",
+              "  const jsonData = pm.response.json();\r",
+              "  pm.expect(jsonData.data).to.be.an(\"array\");\r",
+              " \r",
+              "  jsonData.data.forEach(function (user) {\r",
+              "    pm.expect(user).to.have.property(\"id\");\r",
+              "    pm.expect(user).to.have.property(\"email\");\r",
+              "    pm.expect(user).to.have.property(\"first_name\");\r",
+              "    pm.expect(user).to.have.property(\"last_name\");\r",
+              "  });\r",
+              "});\r",
+              "pm.test(\"Email contains @reqres.in\", function () {\r",
+              "  const jsonData = pm.response.json();\r",
+              "  pm.expect(jsonData.data).to.be.an(\"array\");\r",
+              " \r",
+              "  jsonData.data.forEach(function (user) {\r",
+              "    pm.expect(user.email).to.include(\"@reqres.in\");\r",
+              "  });\r",
+              "});\r",
+              " \r",
+              "pm.test(\"id is numeric\", function () {\r",
+              "  const jsonData = pm.response.json();\r",
+              "  pm.expect(jsonData.data).to.be.an(\"array\");\r",
+              " \r",
+              "  jsonData.data.forEach(function (user) {\r",
+              "    pm.expect(user.id).to.be.a(\"number\");\r",
+              "  });\r",
+              "});\r",
+              " \r",
+              "pm.test(\"avatar starts with https://\", function () {\r",
+              "  const jsonData = pm.response.json();\r",
+              "  pm.expect(jsonData.data).to.be.an(\"array\");\r",
+              " \r",
+              "  jsonData.data.forEach(function (user) {\r",
+              "    pm.expect(user.avatar).to.match(/^https:\\/\\//);\r",
+              "  });\r",
+              "});\r",
+              "pm.test(\"Conditional assertions on users\", function () {\r",
+              "  const jsonData = pm.response.json();\r",
+              "  pm.expect(jsonData.data).to.be.an(\"array\");\r",
+              " \r",
+              "  jsonData.data.forEach(function (user) {\r",
+              "    if (user.id > 10) {\r",
+              "      pm.expect(user.email, \"email should not be empty for id > 10\").to.be.a(\"string\").and.not.empty;\r",
+              "    }\r",
+              " \r",
+              "    if (Object.prototype.hasOwnProperty.call(user, \"first_name\")) {\r",
+              "      pm.expect(user, \"last_name should exist when first_name exists\").to.have.property(\"last_name\");\r",
+              "    }\r",
+              "  });\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "free_user_3GRTtktKkeneFGEd2rAiAPbCzlP",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "https://reqres.in/api/users?page=2",
+          "protocol": "https",
+          "host": [
+            "reqres",
+            "in"
+          ],
+          "path": [
+            "api",
+            "users"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Fetch user details using userID saved",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "  pm.response.to.have.status(200);\r",
+              "});\r",
+              "const jsonData = pm.response.json();\r",
+              "pm.test(\"Verify userId from response\", function () {\r",
+              "  pm.expect(jsonData.data.id).to.eql(Number(pm.environment.get(\"userId\")));\r",
+              "});\r",
+              "pm.test(\"User object contains required fields\",function(){\r",
+              "    pm.expect(jsonData.data).to.have.property(\"id\");\r",
+              "    pm.expect(jsonData.data).to.have.property(\"email\");\r",
+              "    pm.expect(jsonData.data).to.have.property(\"first_name\");\r",
+              "    pm.expect(jsonData.data).to.have.property(\"last_name\");\r",
+              "    pm.expect(jsonData.data).to.have.property(\"avatar\");\r",
+              "})\r",
+              "\r",
+              "const schema={\r",
+              "    type:\"object\",\r",
+              "    required:[\"data\",\"support\"],\r",
+              "    properties:{\r",
+              "        data:{\r",
+              "            type: \"object\",\r",
+              "            required:[\r",
+              "                \"id\",\r",
+              "                \"email\",\r",
+              "                \"first_name\",\r",
+              "                \"last_name\",\r",
+              "                \"avatar\"\r",
+              "            ],\r",
+              "            properties:{\r",
+              "                id:{type:\"number\"},\r",
+              "                email:{type:\"string\"},\r",
+              "                first_name:{type:\"string\"},\r",
+              "                last_name:{type:\"string\"},\r",
+              "                avatar:{type:\"string\"}\r",
+              "            }\r",
+              "        },\r",
+              "        support:{\r",
+              "            type:\"object\",\r",
+              "            required:[\"url\",\"text\"],\r",
+              "            properties:{\r",
+              "                url:{type:\"string\"},\r",
+              "                text:{type:\"string\"}\r",
+              "            }\r",
+              "        }\r",
+              "    }\r",
+              "};\r",
+              "pm.test(\"Response schema is valid\",function(){\r",
+              "   pm.expect(jsonData).to.have.jsonSchema(schema);\r",
+              "});\r",
+              "pm.environment.unset(\"userId\");"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "free_user_3GRTtktKkeneFGEd2rAiAPbCzlP",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "https://reqres.in/api/users/{{userId}}",
+          "protocol": "https",
+          "host": [
+            "reqres",
+            "in"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{userId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cleanup Environment Variables",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.environment.unset(\"userId\");\r",
+              "pm.test(\"Environment variable is cleaned up\", function(){\r",
+              "    pm.expect(pm.environment.get(\"userId\")).to.be.undefined;\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "https://reqres.in/api/users/2",
+          "protocol": "https",
+          "host": [
+            "reqres",
+            "in"
+          ],
+          "path": [
+            "api",
+            "users",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

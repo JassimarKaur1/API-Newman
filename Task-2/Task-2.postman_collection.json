@@ -1,0 +1,272 @@
+{
+  "info": {
+    "_postman_id": "2238d4b9-067d-4554-876f-9fec6a798298",
+    "name": "Task-2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56438498",
+    "_collection_link": "https://go.postman.co/collection/56438498-2238d4b9-067d-4554-876f-9fec6a798298?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Create new post",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const jsonData = pm.response.json();",
+              "const postId = jsonData.id;",
+              "",
+              "pm.environment.set(\"postId\", String(postId));",
+              "pm.test(\"Response contains generated id\", function () {",
+              "  pm.expect(jsonData).to.have.property(\"id\");",
+              "  pm.expect(jsonData.id).to.be.a(\"number\");",
+              "});",
+              "pm.test(\"PostId stored in environment variable\", function () {",
+              "  pm.expect(pm.environment.get(\"postId\")).to.eql(String(postId));",
+              "});",
+              "",
+              "pm.test(\"Status code is 201\", function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const schema={",
+              "    type:\"object\",",
+              "    required:[\"title\",\"body\",\"userId\",\"id\"],",
+              "    properties:{",
+              "        title:{",
+              "            type:\"string\" ",
+              "        },",
+              "        body:{",
+              "            type:\"string\"",
+              "        },",
+              "        userId:{",
+              "            type:\"number\"",
+              "        },",
+              "        id:{",
+              "            type:\"number\"",
+              "        }",
+              "    }",
+              "};",
+              "pm.test(\"POST Response Schema Validation\", function(){",
+              "    pm.response.to.have.jsonSchema(schema);",
+              "});",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.test(\"Post ID does not exist before creation\", function () {\r",
+              "  pm.expect(pm.environment.get(\"postId\")).to.be.undefined;\r",
+              "});\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{  \r\n\"title\": \"API Assignment Post\", \r\n\"body\": \"Testing chaining and state validation\", \r\n\"userId\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/posts",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "posts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get post created",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const jsonData = pm.response.json();\r",
+              "const postId = jsonData.id;\r",
+              "const expectedId=Number(postId);\r",
+              "if(pm.response.code !== 200 || jsonData.id !== expectedId){\r",
+              "    let retry=Number(pm.environment.get(\"retry\") || 0);\r",
+              "    if(retry<5){\r",
+              "        retry++;\r",
+              "        pm.environment.set(\"retry\",retry);\r",
+              "        pm.execution.setNextRequest(\"Get post Created\");\r",
+              "    } else{\r",
+              "        pm.environment.unset(\"retry\");\r",
+              "        pm.test(\"Polling failed\",function(){\r",
+              "            pm.expect.fail(\"Post not available after 5 retries\");\r",
+              "        });\r",
+              "    }\r",
+              "} else{\r",
+              "    pm.environment.unset(\"retry\");\r",
+              "}\r",
+              "pm.test(\"Response contains generated id\", function () {\r",
+              "  pm.expect(jsonData).to.have.property(\"id\");\r",
+              "  pm.expect(jsonData.id).to.be.a(\"number\");\r",
+              "  pm.expect(jsonData.id).to.eql(postId);\r",
+              "});\r",
+              "pm.test(\"Verify Title,UserId and Body of Post Created\",function(){\r",
+              "    pm.expect(jsonData.userId.toString()).to.eql(pm.environment.get(\"userId\"));\r",
+              "    pm.expect(jsonData.id).to.eql(postId);\r",
+              "    pm.expect(jsonData.title).to.eql(pm.environment.get(\"title\"));\r",
+              "});\r",
+              "pm.test(\"Status code is 200\", function () {\r",
+              "  pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{  \r\n\"title\": \"API Assignment Post\", \r\n\"body\": \"Testing chaining and state validation\", \r\n\"userId\": 1\r\n}"
+        },
+        "url": {
+          "raw": "{{baseURL}}/posts/100",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "posts",
+            "100"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "\r",
+              "pm.test(\"Status code is 404\", function () {\r",
+              "  pm.response.to.have.status(404);\r",
+              "});\r",
+              "const jsonData=pm.response.json();\r",
+              "pm.test(\"Resource does not exist\",function(){\r",
+              "    pm.expect(Object.keys(jsonData).length).to.equal(0);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts/99999",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts",
+            "99999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cleanup Environment Variables",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.environment.unset(\"postId\");\r",
+              "pm.environment.unset(\"title\");\r",
+              "pm.environment.unset(\"body\");\r",
+              "pm.environment.unset(\"userId\");\r",
+              "pm.environment.unset(\"retry\");\r",
+              "pm.test(\"Environment variables cleaned up\", function () {\r",
+              "    pm.expect(pm.environment.get(\"title\")).to.be.undefined;\r",
+              "    pm.expect(pm.environment.get(\"body\")).to.be.undefined;\r",
+              "    pm.expect(pm.environment.get(\"userId\")).to.be.undefined;\r",
+              "    pm.expect(pm.environment.get(\"retry\")).to.be.undefined;\r",
+              "    pm.expect(pm.environment.get(\"postId\")).to.be.undefined;\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{  \r\n\"title\": \"API Assignment Post\", \r\n\"body\": \"Testing chaining and state validation\", \r\n\"userId\": 1\r\n}"
+        },
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts",
+          "protocol": "https",
+          "host": [
+            "jsonplaceholder",
+            "typicode",
+            "com"
+          ],
+          "path": [
+            "posts"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

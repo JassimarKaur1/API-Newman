@@ -1,0 +1,40 @@
+{
+	"id": "827723d6-695a-4cee-991e-64afc2fab488",
+	"name": "QATest",
+	"values": [
+		{
+			"key": "baseURL",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "userId",
+			"value": "1",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "postId",
+			"value": "",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "title",
+			"value": "",
+			"type": "any",
+			"enabled": true
+		},
+		{
+			"key": "body",
+			"value": "",
+			"type": "any",
+			"enabled": true
+		}
+	],
+	"color": null,
+	"_postman_variable_scope": "environment",
+	"_postman_exported_at": "2026-07-13T13:58:04.513Z",
+	"_postman_exported_using": "Postman/12.19.0"
+}

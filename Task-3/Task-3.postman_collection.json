@@ -1,0 +1,373 @@
+{
+  "info": {
+    "_postman_id": "9c41a60d-f7ca-4908-856f-f1ecc6a4aa7f",
+    "name": "Task-3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56438498",
+    "_collection_link": "https://go.postman.co/collection/56438498-9c41a60d-f7ca-4908-856f-f1ecc6a4aa7f?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get Users on Page 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const jsonData=pm.response.json();\r",
+              "pm.test(\"Status code is 200\", function () {\r",
+              "  pm.response.to.have.status(200);\r",
+              "});\r",
+              "pm.test(\"Content-Type is JSON\",function(){\r",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");\r",
+              "});\r",
+              "pm.test(\"Response contains user data\",function(){\r",
+              "    pm.expect(jsonData.data).to.have.property(\"id\");\r",
+              "    pm.expect(jsonData.data).to.have.property(\"email\");\r",
+              "    pm.expect(jsonData.data).to.have.property(\"first_name\");\r",
+              "    pm.expect(jsonData.data).to.have.property(\"last_name\");\r",
+              "    pm.expect(jsonData.data).to.have.property(\"avatar\");\r",
+              "});\r",
+              "pm.test(\"Id is not empty\",function(){\r",
+              "    pm.expect(jsonData.data.id).to.not.null;\r",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "free_user_3GRTtktKkeneFGEd2rAiAPbCzlP",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/users/2",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "users",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative-Invalid Key",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 403\", function () {",
+              "  pm.response.to.have.status(403);",
+              "});",
+              "const jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Response has error field\", function () {",
+              "  pm.expect(jsonData).to.have.property(\"error\");",
+              "});",
+              "",
+              "pm.test(\"Error value is invalid_api_key\", function () {",
+              "  pm.expect(jsonData.error).to.eql(\"invalid_api_key\");",
+              "});",
+              "pm.test(\"Response should not expose sensitive information\", function () {",
+              "    const body=pm.response.text();",
+              "    pm.expect(body).to.not.include(\"password\");",
+              "    pm.expect(body).to.not.include(\"token\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.request.headers.upsert({",
+              "    key: \"x-api-key\",",
+              "    value: \"invalid_api_key_value\"",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "free_user_3GRTtktKkeneFGEd2rAiAPbCzlPPPQA",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Akshay Tester\", \r\n     \"job\": \"QA Engineer\" \r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/users",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative-Missing Api Key",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 401\", function () {\r",
+              "  pm.response.to.have.status(401);\r",
+              "});\r",
+              "const jsonData = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Response has error field\", function () {\r",
+              "  pm.expect(jsonData).to.have.property(\"error\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Error value is invalid_api_key\", function () {\r",
+              "  pm.expect(jsonData.error).to.eql(\"missing_api_key\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.request.headers.remove(\"x-api-key\");\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Akshay Tester\", \r\n     \"job\": \"QA Engineer\" \r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/users",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative-EmptyHeaderValue",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 401\", function () {\r",
+              "  pm.response.to.have.status(401);\r",
+              "});\r",
+              "const jsonData = pm.response.json();\r",
+              "pm.test(\"Response has error field\", function () {\r",
+              "  pm.expect(jsonData).to.have.property(\"error\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Error value is missing_api_key\", function () {\r",
+              "  pm.expect(jsonData.error).to.eql(\"missing_api_key\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.request.headers.upsert({\r",
+              "    key: \"x-api-key\",\r",
+              "    value: \"\"\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Akshay Tester\", \r\n     \"job\": \"QA Engineer\" \r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/users",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Negative-Incorrect Content Type",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Observe API Behvaiour\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.eql(201);\r",
+              "});\r",
+              "pm.test(\"Response still returns JSON\", function () {\r",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.request.headers.upsert({\r",
+              "    key: \"Content-Type\",\r",
+              "    value: \"text/plain\"\r",
+              "});\r",
+              "console.log(pm.request.headers.get(\"Content-Type\"));\r",
+              "\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain",
+            "type": "text",
+            "disabled": true
+          },
+          {
+            "key": "x-api-key",
+            "value": "free_user_3GRTtktKkeneFGEd2rAiAPbCzlP",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\":\"Akshay\",\r\n    \"job\":\"QA Tester\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/users",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "apiKey",
+      "value": ""
+    }
+  ]
+}
